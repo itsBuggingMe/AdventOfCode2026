@@ -7,4 +7,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+
+  <ItemGroup>
+    <None Include="days\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
