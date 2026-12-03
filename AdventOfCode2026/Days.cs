@@ -33,6 +33,57 @@ internal class Days
         .Aggregate(1, (acc, i) => acc % 6 >= i ? acc + i - acc % 6 + 6 : acc / 6 * 6 + i, i => i + 1)
         .ToString();
 
-    public static string Day3Part1(string input) => input
-        .ToString();
+    public static string Day3Part1(string input)
+    {
+        int stride = input.IndexOf('\n') + 1;
+
+        char Index(int x, int y) => (uint)x < stride - 1 && (uint)(x + y * stride) < input.Length ? input[x + y * stride] : '\0';
+
+        return input
+            .Index()
+            .Where(t => t.Item == '#')
+            .Select(t => (Pos: Math.DivRem(t.Index, stride), t.Item))
+            .SelectMany(t => Enumerable
+                .Range(t.Pos.Remainder + 1, stride)
+                .Index()
+                .Where(u => 
+                    Index(t.Pos.Remainder + u.Index + 1, t.Pos.Quotient) == '#' &&
+                    Index(t.Pos.Remainder, t.Pos.Quotient + u.Index + 1) == '#' &&
+                    Index(t.Pos.Remainder + u.Index + 1, t.Pos.Quotient + u.Index + 1) == '#'
+                    ))
+            .Count()
+            .ToString();
+    }
+
+    public static string Day3Part2(string input)
+    {
+        int stride = input.IndexOf('\n') + 1;
+        int count = 0;
+
+        int arm = Math.Max(stride - 1, input.Length / stride + 1);
+
+        for (int i = 0; i < input.Length; i++)
+        {
+            if (input[i] != '#') continue;
+            
+            var (y, x) = Math.DivRem(i, stride);
+
+            for (int sideLen = 1; sideLen < arm; sideLen++)
+            {
+                for (int a = 0; a < sideLen; a++)
+                {
+                    int s = sideLen - a;
+
+                    if (Index(x + s, y + a) == '#' &&
+                        Index(x - a + s, y + s + a) == '#' &&
+                        Index(x - a, y + s) == '#')
+                    {
+                        count++;
+                    }
+                }
+            }
+        }
+        char Index(int x, int y) => (uint)x < (uint)(stride - 1) && (uint)(x + y * stride) < (uint)input.Length ? input[x + y * stride] : '\0';
+        return count.ToString();
+    }
 }
