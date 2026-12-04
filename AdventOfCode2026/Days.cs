@@ -1,4 +1,6 @@
-﻿namespace AdventOfCode2026;
+﻿using System.Collections;
+
+namespace AdventOfCode2026;
 
 internal class Days
 {
@@ -59,7 +61,7 @@ internal class Days
         for (int i = 0; i < input.Length; i++)
         {
             if (input[i] != '#') continue;
-            
+
             var (y, x) = Math.DivRem(i, stride);
 
             for (int sideLen = 1; sideLen < arm; sideLen++)
@@ -80,17 +82,15 @@ internal class Days
         char Index(int x, int y) => (uint)x < (uint)(stride - 1) && (uint)(x + y * stride) < (uint)input.Length ? input[x + y * stride] : '\0';
         return count.ToString();
     }
-    
+
     public static string Day4Part1(string input) => input
         .Split('\n', StringSplitOptions.RemoveEmptyEntries)
         .Sum(s => s.All(c => c == '?') ? 1 : Enumerable.Range(1, s.Length - 1)
-                .First(i => s.Index().GroupBy(t => t.Index % i).All(g => g.Select(s => s.Item).ToHashSet().Count < 3))
+                .First(i => s.Index().GroupBy(t => t.Index % i).All(g => g.Select(s => s.Item).Where(s => s != '?').Distinct().Count() == 1))
                 )
         .ToString();
 
-    public static string Day4Part2(string input) => ((Func<string, string>)(
-        (s) => Enumerable.Range(1, s.Length - 1)
-                .First(i => s.Index().GroupBy(t => t.Index % i).All(g => g.Select(s => s.Item).ToHashSet().Count < 3))
-                .ToString()
-        ))(input.Replace("\n", ""));
+    // golf
+    public static string Day4Part2(string i) =>
+        (i=i.Replace("\n","")).Select((_,l)=>l+1).First(l=>i.Select((c,n)=>n%l*(c-63)+c).ToHashSet().Count<l)+"";
 }
