@@ -33,27 +33,21 @@ internal class Days
         .Aggregate(1, (acc, i) => acc % 6 >= i ? acc + i - acc % 6 + 6 : acc / 6 * 6 + i, i => i + 1)
         .ToString();
 
-    public static string Day3Part1(string input)
-    {
-        int stride = input.IndexOf('\n') + 1;
-
-        char Index(int x, int y) => (uint)x < stride - 1 && (uint)(x + y * stride) < input.Length ? input[x + y * stride] : '\0';
-
-        return input
+    public static string Day3Part1(string input) => ((Func<int, string>)
+        ((int stride) => input
             .Index()
             .Where(t => t.Item == '#')
             .Select(t => (Pos: Math.DivRem(t.Index, stride), t.Item))
-            .SelectMany(t => Enumerable
-                .Range(t.Pos.Remainder + 1, stride)
-                .Index()
-                .Where(u => 
-                    Index(t.Pos.Remainder + u.Index + 1, t.Pos.Quotient) == '#' &&
-                    Index(t.Pos.Remainder, t.Pos.Quotient + u.Index + 1) == '#' &&
-                    Index(t.Pos.Remainder + u.Index + 1, t.Pos.Quotient + u.Index + 1) == '#'
-                    ))
+            .SelectMany(t => Enumerable.Range(t.Pos.Remainder + 1, stride)
+            .Index()
+            .Where(u => ((uint)(t.Pos.Remainder + u.Index + 1) < stride - 1 &&
+                        (uint)(t.Pos.Remainder + u.Index + 1 + t.Pos.Quotient * stride) < input.Length ? input[t.Pos.Remainder + u.Index + 1 + t.Pos.Quotient * stride] : '\0') == '#' &&
+                        ((uint)t.Pos.Remainder < stride - 1 &&
+                        (uint)(t.Pos.Remainder + (t.Pos.Quotient + u.Index + 1) * stride) < input.Length ? input[t.Pos.Remainder + (t.Pos.Quotient + u.Index + 1) * stride] : '\0') == '#' &&
+                        ((uint)(t.Pos.Remainder + u.Index + 1) < stride - 1 &&
+                        (uint)(t.Pos.Remainder + u.Index + 1 + (t.Pos.Quotient + u.Index + 1) * stride) < input.Length ? input[t.Pos.Remainder + u.Index + 1 + (t.Pos.Quotient + u.Index + 1) * stride] : '\0') == '#'))
             .Count()
-            .ToString();
-    }
+            .ToString()))(input.IndexOf('\n') + 1);
 
     public static string Day3Part2(string input)
     {
@@ -86,4 +80,17 @@ internal class Days
         char Index(int x, int y) => (uint)x < (uint)(stride - 1) && (uint)(x + y * stride) < (uint)input.Length ? input[x + y * stride] : '\0';
         return count.ToString();
     }
+    
+    public static string Day4Part1(string input) => input
+        .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+        .Sum(s => s.All(c => c == '?') ? 1 : Enumerable.Range(1, s.Length - 1)
+                .First(i => s.Index().GroupBy(t => t.Index % i).All(g => g.Select(s => s.Item).ToHashSet().Count < 3))
+                )
+        .ToString();
+
+    public static string Day4Part2(string input) => ((Func<string, string>)(
+        (s) => Enumerable.Range(1, s.Length - 1)
+                .First(i => s.Index().GroupBy(t => t.Index % i).All(g => g.Select(s => s.Item).ToHashSet().Count < 3))
+                .ToString()
+        ))(input.Replace("\n", ""));
 }
