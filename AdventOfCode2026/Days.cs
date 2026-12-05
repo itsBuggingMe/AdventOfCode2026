@@ -93,4 +93,72 @@ internal class Days
     // golf
     public static string Day4Part2(string i) =>
         (i=i.Replace("\n","")).Select((_,l)=>l+1).First(l=>i.Select((c,n)=>n%l*(c-63)+c).ToHashSet().Count<l)+"";
+
+    public static string Day5Part1(string input)
+    {
+        Func<string, string>[] ops = input
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(s => s[1..^1])
+            .Select(s => (Func<string, string>)(s switch
+            {
+                { Length: 1 } => t => int.Parse(t) == 0 ? s : t + s,
+                { Length: 2 } when s[0] == '*' => t => (int.Parse(t) * (s[1] - '0')).ToString(),
+                { Length: 2 } when s[0] == '/' => t => (int.Parse(t) / (s[1] - '0')).ToString(),
+                "bksp" => t => t.Length == 1 ? "0" : t[..^1],
+                "oct" => t => Convert.ToString(int.Parse(t), 8),
+                { Length: 4 } when s[1] == '-' => t => t.Replace(s[0].ToString(), s[3].ToString()),
+                _ => throw new NotImplementedException()
+            })).Append(s => s).ToArray();
+
+        var opts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries).Append("none").ToArray();
+
+        return Enumerable.Range(0, (int)Math.Pow(ops.Length, 4))
+            .Select(i => Enumerable.Range(0, 3).Aggregate((t: "0", i), (a, n) => (ops[a.i % ops.Length](a.t), a.i / ops.Length)))
+            .Select(s => int.Parse(s.t))
+            .Distinct()
+            .Sum()
+            .ToString();
+    }
+
+    public static string Day5Part2(string input)
+    {
+        Func<string, string>[] ops = input
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Select(s => s[1..^1])
+        .Select(s => (Func<string, string>)(s switch
+        {
+            { Length: 1 } => t => int.Parse(t) == 0 ? s : t + s,
+            { Length: 2 } when s[0] == '*' => t => (int.Parse(t) * (s[1] - '0')).ToString(),
+            { Length: 2 } when s[0] == '/' => t => (int.Parse(t) / (s[1] - '0')).ToString(),
+            "bksp" => t => t.Length == 1 ? "0" : t[..^1],
+            "oct" => t => Convert.ToString(int.Parse(t), 8),
+            { Length: 4 } when s[1] == '-' => t => t.Replace(s[0].ToString(), s[3].ToString()),
+            _ => throw new NotImplementedException()
+        })).Append(s => s)
+        .Select(s => ((Func<string, string>)(i =>
+        {
+            string result = s(i);
+            return result.Length > 4 ? i : result;
+        }))).ToArray();
+
+
+        HashSet<string> reachable = ["0"];
+
+        Stack<string> toProcess = [];
+        toProcess.Push("0");
+
+        while (toProcess.TryPop(out string? current))
+        {
+            foreach (var op in ops)
+            {
+                string next = op(current);
+                if (reachable.Add(next))
+                {
+                    toProcess.Push(next);
+                }
+            }
+        }
+
+        return reachable.Select(int.Parse).Sum().ToString();
+    }
 }
