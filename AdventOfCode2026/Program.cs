@@ -13,6 +13,14 @@ Func<string, string> method = typeof(Days)
     .CreateDelegate(typeof(Func<string, string>)) as Func<string, string>
     ?? throw new Exception("No method found for the specified day or part.");
 
-string result = method(File.ReadAllText(Path.Combine("days", $"{dayToRun}.txt")).ReplaceLineEndings("\n"));
+string? result = null;
+
+new Thread(() =>
+{
+    result = method(File.ReadAllText(Path.Combine("days", $"{dayToRun}.txt")).ReplaceLineEndings("\n"));
+}, 5_000_000).Start();
+
+while (result is null)
+    Thread.Yield();
 
 Console.WriteLine(result);
