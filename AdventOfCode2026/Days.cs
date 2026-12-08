@@ -378,21 +378,19 @@ internal class Days
         long start = int.Parse(parsed[1]) + 100000000000000;
         long length = int.Parse(parsed[2]);
 
-        StringBuilder sb = new();
+        string s = "";
         for(long n = start; n < start + length; n++)
         {
             long index = n;
             do
             {
-                long term = index <= seed.Length ? -1 :
-                    (-1 + (int)Math.Sqrt(1 - 4 * 1 * -2 * (index - seed.Length - 1))) / 2;
-                long termStartIndex = term * (term + 1) / 2 + seed.Length;
-                index = 2 * term + 2 - index - termStartIndex;
-            } while (index >= seed.Length);
+                long term = (-1 + (int)Math.Sqrt(8 * (index - seed.Length) - 7)) / 2;
+                index = 2 * term + 2 - index + (term * term + term) / 2 + seed.Length;
+            } while (index > seed.Length);
 
-            sb.Append(seed[(int)(index - 1 + seed.Length) % seed.Length]);
+            s += seed[(int)index - 1];
         }
 
-        return sb.ToString();
+        return s;
     }
 }
