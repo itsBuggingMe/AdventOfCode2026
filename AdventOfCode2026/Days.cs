@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace AdventOfCode2026;
 
@@ -352,5 +353,46 @@ internal class Days
             lead++;
         }
         return matrix;
+    }
+
+    public static string Day8Part1(string input)
+    {
+        string[] parsed = input.Split('\n').Select(s => s.Split(' ')[^1]).ToArray();
+        StringBuilder current = new(parsed[0]);
+        int start = int.Parse(parsed[1]);
+        int length = int.Parse(parsed[2]);
+
+        for (int n = 1; current.Length <= start + length; n++)
+        {
+            for (int i = n - 1; i >= 0; i--)
+                current.Append(current[n - 1 + i]);
+        }
+
+        return current.ToString().Substring(start - 1, length);
+    }
+
+    public static string Day8Part2(string input)
+    {
+        string[] parsed = input.Split('\n').Select(s => s.Split(' ')[^1]).ToArray();
+        string seed = parsed[0];
+        long start = int.Parse(parsed[1]) + 100000000000000;
+        long length = int.Parse(parsed[2]);
+
+        StringBuilder sb = new();
+        for(long n = start; n < start + length; n++)
+        {
+            long index = n;
+            do
+            {
+                long term = index <= seed.Length ? -1 :
+                    (-1 + (int)Math.Sqrt(1 - 4 * 1 * -2 * (index - seed.Length - 1))) / 2;
+                long termStartIndex = term * (term + 1) / 2 + seed.Length;
+                index = 2 * term + 2 - index - termStartIndex;
+            } while (index >= seed.Length);
+
+            sb.Append(seed[(int)(index - 1 + seed.Length) % seed.Length]);
+        }
+
+        return sb.ToString();
     }
 }
